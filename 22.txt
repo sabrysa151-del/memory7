@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جنتي ودنيتي ❤️</title>
+    
+    <!-- ─── STYLING & FONTS / المكتبات والخطوط ─── -->
+    <!-- Tailwind CSS for modern pastel UI layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for sweet romantic Arabic and English styling -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Caveat:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for cute symbols and controls -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js for premium web audio synthesizer (Fallback music box) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #ffeef2 0%, #ffd1dc 50%, #fbc2eb 100%);
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .romantic-font {
+            font-family: 'Caveat', 'Cairo', cursive;
+        }
+
+        /* Float particle animation */
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.85;
+            }
+            90% {
+                opacity: 0.85;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Glassmorphism card effects */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px 0 rgba(253, 164, 186, 0.3);
+        }
+
+        /* Polaroid 3D flip styling */
+        .polaroid-card {
+            perspective: 1000px;
+        }
+
+        .polaroid-inner {
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+
+        .polaroid-card:hover .polaroid-inner,
+        .polaroid-card:active .polaroid-inner {
+            transform: rotateY(180deg);
+        }
+
+        .polaroid-front, .polaroid-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .polaroid-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Soft pulsing neon light glow */
+        .glow-effect {
+            box-shadow: 0 0 15px rgba(244, 63, 94, 0.4);
+            animation: pulseGlow 2s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(244, 63, 94, 0.4); }
+            50% { transform: scale(1.03); box-shadow: 0 0 25px rgba(244, 63, 94, 0.7); }
+        }
+
+        .tape {
+            background-color: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(2px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transform: rotate(-3deg);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake-element {
+            animation: shake 0.4s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col items-center justify-between pb-6">
+
+    <!-- ─── PIN LOCK SCREEN GATE / شاشة الدخول السرية ─── -->
+    <div id="lock-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-[#ffeef2] via-[#ffd1dc] to-[#fbc2eb] backdrop-blur-md transition-all duration-1000">
+        <div id="lock-card" class="glass-card max-w-sm w-11/12 p-8 rounded-3xl text-center flex flex-col items-center gap-5 shadow-2xl transition-all duration-300">
+            <div class="text-5xl animate-bounce duration-1000 select-none">🔒💖</div>
+            
+            <h2 class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-pink-600">جنتي ودنيتي ❤️</h2>
+            <p class="text-xs text-rose-500 font-bold leading-relaxed">أدخلي رمز الدخول السري لتفتحي قلبي 🔐</p>
+            
+            <!-- Pin Dots indicator -->
+            <div class="flex gap-4 justify-center my-4">
+                <div id="dot-1" class="w-4 h-4 rounded-full border-2 border-rose-400 bg-transparent transition-all duration-200"></div>
+                <div id="dot-2" class="w-4 h-4 rounded-full border-2 border-rose-400 bg-transparent transition-all duration-200"></div>
+                <div id="dot-3" class="w-4 h-4 rounded-full border-2 border-rose-400 bg-transparent transition-all duration-200"></div>
+                <div id="dot-4" class="w-4 h-4 rounded-full border-2 border-rose-400 bg-transparent transition-all duration-200"></div>
+            </div>
+
+            <!-- Custom Numerical Keypad -->
+            <div class="grid grid-cols-3 gap-3 w-full max-w-[240px]">
+                <button onclick="pressPin('1')" class="w-14 h-14 rounded-full bg-white/60 hover:bg-rose-100 text-rose-700 font-bold text-xl flex items-center justify-center active:scale-90 transition shadow-sm">1</button>
+                <button onclick="pressPin('2')" class="w-14 h-14 rounded-full bg-white/60 hover:bg-rose-100 text-rose-700 font-bold text-xl flex items-center justify-center active:scale-90 transition shadow-sm">2</button>
+                <button onclick="pressPin('3')" class="w-14 h-14 rounded-full bg-white/60 hover:bg-rose-100 text-rose-700 font-bold text-xl flex items-center justify-center active:scale-90 transition shadow-sm">3</button>
+                <button onclick="pressPin('4')" class="w-14 h-14 rounded-full bg-white/60 hover:bg-rose-100 text-rose-700 font-bold text-xl flex items-center justify-center active:scale-90 transition shadow-sm">4</button>
+                <button onclick="pressPin('5')" class="w-14 h-14 rounded-full bg-white/60 hover:bg-rose-100 text-rose-700 font-bold text-xl flex items-center justify-center active:scale-90 transition shadow-sm">5</button>
+                <button onclick="pressPin('6')" class="w-14 h-14 rounded-full bg-white/60 hover:bg-rose-100 text-rose-700 font-bold text-xl flex items-center justify-center active:scale-90 transition shadow-sm">6</button>
+                <button onclick="pressPin('7')" class="w-14 h-14 rounded-full bg-white/60 hover:bg-rose-100 text-rose-700 font-bold text-xl flex items-center justify-center active:scale-90 transition shadow-sm">7</button>
+                <button onclick="pressPin('8')" class="w-14 h-14 rounded-full bg-white/60 hover:bg-rose-100 text-rose-700 font-bold text-xl flex items-center justify-center active:scale-90 transition shadow-sm">8</button>
+                <button onclick="pressPin('9')" class="w-14 h-14 rounded-full bg-white/60 hover:bg-rose-100 text-rose-700 font-bold text-xl flex items-center justify-center active:scale-90 transition shadow-sm">9</button>
+                <button onclick="pressPin('clear')" class="w-14 h-14 rounded-full bg-rose-50/80 hover:bg-rose-200 text-rose-700 font-bold text-sm flex items-center justify-center active:scale-90 transition shadow-sm">مسح</button>
+                <button onclick="pressPin('0')" class="w-14 h-14 rounded-full bg-white/60 hover:bg-rose-100 text-rose-700 font-bold text-xl flex items-center justify-center active:scale-90 transition shadow-sm">0</button>
+                <button onclick="pressPin('submit')" class="w-14 h-14 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-bold text-lg flex items-center justify-center active:scale-90 transition shadow-md">✓</button>
+            </div>
+
+            <p id="pin-feedback" class="text-xs font-bold text-rose-600 mt-2 h-4 transition-all duration-300 opacity-0"></p>
+        </div>
+    </div>
+
+    <!-- Background Canvas for interactive heart sparkles -->
+    <canvas id="canvas-hearts" class="fixed top-0 left-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Embedded audio source (easily customizable) -->
+    <!-- ✏️ EDIT SONG HERE: Swap the src attribute value below to your romantic music file name/path -->
+    <audio id="romantic-audio" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Header Config panel -->
+    <div class="w-full max-w-lg px-6 pt-4 flex justify-between items-center z-10">
+        <button onclick="changeLoveDate()" class="text-xs glass-card px-3 py-1.5 rounded-full text-rose-600 hover:bg-rose-100 transition duration-300">
+            <i class="fa-regular fa-calendar-heart mr-1"></i> تعديل التاريخ
+        </button>
+        
+        <button id="music-btn" onclick="toggleMusic()" class="w-10 h-10 rounded-full glass-card flex items-center justify-center text-rose-500 hover:text-rose-600 transition duration-300 hover:scale-110">
+            <i id="music-icon" class="fa-solid fa-music text-lg animate-bounce"></i>
+        </button>
+    </div>
+
+    <!-- Hero Header Structure -->
+    <main class="w-full max-w-md px-6 flex flex-col items-center mt-6 text-center z-10 flex-grow">
+        
+        <h1 class="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-500 via-pink-600 to-rose-400 drop-shadow-sm filter mt-2 mb-1 tracking-wider animate-pulse">
+            جنتي ودنيتي ❤️
+        </h1>
+        <p class="text-xs text-rose-500 font-bold tracking-wide uppercase mb-6 opacity-85">كل يوم معكِ هو حياة جديدة</p>
+
+        <div class="text-4xl my-2 text-rose-500 animate-bounce duration-1000">
+            👑💕👑
+        </div>
+
+        <!-- Timer Panel (June 25, 2024 = 696 Days as of May 22, 2026) -->
+        <div class="w-full glass-card rounded-3xl p-6 mb-8 text-center relative overflow-hidden">
+            <div class="absolute -top-10 -left-10 w-24 h-24 bg-rose-200 rounded-full opacity-30 filter blur-xl"></div>
+            <div class="absolute -bottom-10 -right-10 w-24 h-24 bg-pink-300 rounded-full opacity-30 filter blur-xl"></div>
+            
+            <h2 class="text-xl font-bold text-rose-600 mb-4 flex items-center justify-center gap-2">
+                <span>❤️</span> من يوم ما عرفتك <span>❤️</span>
+            </h2>
+            
+            <div class="grid grid-cols-4 gap-2 text-rose-700">
+                <div class="bg-white/50 backdrop-blur-sm rounded-xl p-2.5">
+                    <span id="days-val" class="block text-2xl font-bold tracking-tight">00</span>
+                    <span class="text-[10px] text-rose-500 font-bold">يوم</span>
+                </div>
+                <div class="bg-white/50 backdrop-blur-sm rounded-xl p-2.5">
+                    <span id="hours-val" class="block text-2xl font-bold tracking-tight">00</span>
+                    <span class="text-[10px] text-rose-500 font-bold">ساعة</span>
+                </div>
+                <div class="bg-white/50 backdrop-blur-sm rounded-xl p-2.5">
+                    <span id="mins-val" class="block text-2xl font-bold tracking-tight">00</span>
+                    <span class="text-[10px] text-rose-500 font-bold">دقيقة</span>
+                </div>
+                <div class="bg-white/50 backdrop-blur-sm rounded-xl p-2.5">
+                    <span id="secs-val" class="block text-2xl font-bold tracking-tight">00</span>
+                    <span class="text-[10px] text-rose-500 font-bold">ثانية</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Polaroid Album Area -->
+        <div class="w-full mb-10">
+            <h3 class="text-lg font-bold text-rose-600/80 mb-6 text-center">ألبوم حكايتنا الجميلة 📸</h3>
+            
+            <div class="grid grid-cols-2 gap-4">
+                
+                <!-- Card 1 -->
+                <div class="polaroid-card w-full h-56 cursor-pointer relative" onclick="triggerUpload(1)">
+                    <div class="tape absolute top-[-10px] left-[30%] w-14 h-5 z-20"></div>
+                    <div class="polaroid-inner w-full h-full relative duration-700">
+                        <div class="polaroid-front absolute w-full h-full glass-card p-2 rounded-lg flex flex-col justify-between shadow-md">
+                            <div class="w-full h-4/5 bg-rose-50/50 rounded overflow-hidden flex items-center justify-center border border-pink-100 relative">
+                                <img id="polaroid-img-1" class="w-full h-full object-cover hidden" alt="Love story pic">
+                                <div id="polaroid-placeholder-1" class="flex flex-col items-center text-center p-2">
+                                    <i class="fa-regular fa-image text-rose-400 text-2xl mb-1"></i>
+                                    <p class="text-[9px] text-rose-500 font-bold">اضغطي لرفع صورتك 💖</p>
+                                </div>
+                            </div>
+                            <p class="romantic-font text-center text-xs text-rose-600 mt-1.5 font-bold">اللحظة الأولى ✨</p>
+                        </div>
+                        <div class="polaroid-back absolute w-full h-full bg-rose-50/95 glass-card p-4 rounded-lg flex flex-col justify-center items-center text-center shadow-inner">
+                            <p class="romantic-font text-lg text-rose-700 font-bold mb-1">تاريخ لا يُنسى 📅</p>
+                            <p class="text-[10px] text-rose-500 leading-relaxed">تلك اللحظة الاستثنائية التي بدأت معها أجمل تفاصيل حياتنا.</p>
+                        </div>
+                    </div>
+                    <input type="file" id="file-input-1" class="hidden" accept="image/*" onchange="handleImageUpload(event, 1)">
+                </div>
+
+                <!-- Card 2 -->
+                <div class="polaroid-card w-full h-56 cursor-pointer relative" onclick="triggerUpload(2)">
+                    <div class="tape absolute top-[-10px] left-[30%] w-14 h-5 z-20"></div>
+                    <div class="polaroid-inner w-full h-full relative duration-700">
+                        <div class="polaroid-front absolute w-full h-full glass-card p-2 rounded-lg flex flex-col justify-between shadow-md">
+                            <div class="w-full h-4/5 bg-rose-50/50 rounded overflow-hidden flex items-center justify-center border border-pink-100">
+                                <img id="polaroid-img-2" class="w-full h-full object-cover hidden" alt="Love story pic">
+                                <div id="polaroid-placeholder-2" class="flex flex-col items-center text-center p-2">
+                                    <i class="fa-regular fa-image text-rose-400 text-2xl mb-1"></i>
+                                    <p class="text-[9px] text-rose-500 font-bold">اضغطي لرفع صورتك 💖</p>
+                                </div>
+                            </div>
+                            <p class="romantic-font text-center text-xs text-rose-600 mt-1.5 font-bold">ضحكتكِ دنيا 🌸</p>
+                        </div>
+                        <div class="polaroid-back absolute w-full h-full bg-rose-50/95 glass-card p-4 rounded-lg flex flex-col justify-center items-center text-center shadow-inner">
+                            <p class="romantic-font text-lg text-rose-700 font-bold mb-1">حبيبتي الجميلة 🍯</p>
+                            <p class="text-[10px] text-rose-500 leading-relaxed">ضحكتكِ هي النور الذي يضيء أيامي في أصعب الأوقات.</p>
+                        </div>
+                    </div>
+                    <input type="file" id="file-input-2" class="hidden" accept="image/*" onchange="handleImageUpload(event, 2)">
+                </div>
+
+                <!-- Card 3 -->
+                <div class="polaroid-card w-full h-56 cursor-pointer relative" onclick="triggerUpload(3)">
+                    <div class="tape absolute top-[-10px] left-[30%] w-14 h-5 z-20"></div>
+                    <div class="polaroid-inner w-full h-full relative duration-700">
+                        <div class="polaroid-front absolute w-full h-full glass-card p-2 rounded-lg flex flex-col justify-between shadow-md">
+                            <div class="w-full h-4/5 bg-rose-50/50 rounded overflow-hidden flex items-center justify-center border border-pink-100">
+                                <img id="polaroid-img-3" class="w-full h-full object-cover hidden" alt="Love story pic">
+                                <div id="polaroid-placeholder-3" class="flex flex-col items-center text-center p-2">
+                                    <i class="fa-regular fa-image text-rose-400 text-2xl mb-1"></i>
+                                    <p class="text-[9px] text-rose-500 font-bold">اضغطي لرفع صورتك 💖</p>
+                                </div>
+                            </div>
+                            <p class="romantic-font text-center text-xs text-rose-600 mt-1.5 font-bold">معاً دائماً 💍</p>
+                        </div>
+                        <div class="polaroid-back absolute w-full h-full bg-rose-50/95 glass-card p-4 rounded-lg flex flex-col justify-center items-center text-center shadow-inner">
+                            <p class="romantic-font text-lg text-rose-700 font-bold mb-1">عهداً ووعداً 💕</p>
+                            <p class="text-[10px] text-rose-500 leading-relaxed">أن نبقى معاً وبجانب بعضنا البعض في كل ثانية من الحياة.</p>
+                        </div>
+                    </div>
+                    <input type="file" id="file-input-3" class="hidden" accept="image/*" onchange="handleImageUpload(event, 3)">
+                </div>
+
+                <!-- Card 4 -->
+                <div class="polaroid-card w-full h-56 cursor-pointer relative" onclick="triggerUpload(4)">
+                    <div class="tape absolute top-[-10px] left-[30%] w-14 h-5 z-20"></div>
+                    <div class="polaroid-inner w-full h-full relative duration-700">
+                        <div class="polaroid-front absolute w-full h-full glass-card p-2 rounded-lg flex flex-col justify-between shadow-md">
+                            <div class="w-full h-4/5 bg-rose-50/50 rounded overflow-hidden flex items-center justify-center border border-pink-100">
+                                <img id="polaroid-img-4" class="w-full h-full object-cover hidden" alt="Love story pic">
+                                <div id="polaroid-placeholder-4" class="flex flex-col items-center text-center p-2">
+                                    <i class="fa-regular fa-image text-rose-400 text-2xl mb-1"></i>
+                                    <p class="text-[9px] text-rose-500 font-bold">اضغطي لرفع صورتك 💖</p>
+                                </div>
+                            </div>
+                            <p class="romantic-font text-center text-xs text-rose-600 mt-1.5 font-bold">أجمل الهدايا 🎁</p>
+                        </div>
+                        <div class="polaroid-back absolute w-full h-full bg-rose-50/95 glass-card p-4 rounded-lg flex flex-col justify-center items-center text-center shadow-inner">
+                            <p class="romantic-font text-lg text-rose-700 font-bold mb-1">أجمل نعمة 🕊️</p>
+                            <p class="text-[10px] text-rose-500 leading-relaxed">أنتِ الهدية الحقيقية التي أسعد بها قلبي وأدعو الله أن يحفظها.</p>
+                        </div>
+                    </div>
+                    <input type="file" id="file-input-4" class="hidden" accept="image/*" onchange="handleImageUpload(event, 4)">
+                </div>
+
+                <!-- Card 5 -->
+                <div class="polaroid-card w-full h-56 cursor-pointer relative" onclick="triggerUpload(5)">
+                    <div class="tape absolute top-[-10px] left-[30%] w-14 h-5 z-20"></div>
+                    <div class="polaroid-inner w-full h-full relative duration-700">
+                        <div class="polaroid-front absolute w-full h-full glass-card p-2 rounded-lg flex flex-col justify-between shadow-md">
+                            <div class="w-full h-4/5 bg-rose-50/50 rounded overflow-hidden flex items-center justify-center border border-pink-100">
+                                <img id="polaroid-img-5" class="w-full h-full object-cover hidden" alt="Love story pic">
+                                <div id="polaroid-placeholder-5" class="flex flex-col items-center text-center p-2">
+                                    <i class="fa-regular fa-image text-rose-400 text-2xl mb-1"></i>
+                                    <p class="text-[9px] text-rose-500 font-bold">اضغطي لرفع صورتك 💖</p>
+                                </div>
+                            </div>
+                            <p class="romantic-font text-center text-xs text-rose-600 mt-1.5 font-bold">نبض قلبي 💓</p>
+                        </div>
+                        <div class="polaroid-back absolute w-full h-full bg-rose-50/95 glass-card p-4 rounded-lg flex flex-col justify-center items-center text-center shadow-inner">
+                            <p class="romantic-font text-lg text-rose-700 font-bold mb-1">نبضاتي لكِ ✨</p>
+                            <p class="text-[10px] text-rose-500 leading-relaxed">كل نبضة من قلبي تتحدث باسمكِ، وتتمنى بقاءكِ جواري للأبد.</p>
+                        </div>
+                    </div>
+                    <input type="file" id="file-input-5" class="hidden" accept="image/*" onchange="handleImageUpload(event, 5)">
+                </div>
+
+                <!-- Card 6 -->
+                <div class="polaroid-card w-full h-56 cursor-pointer relative" onclick="triggerUpload(6)">
+                    <div class="tape absolute top-[-10px] left-[30%] w-14 h-5 z-20"></div>
+                    <div class="polaroid-inner w-full h-full relative duration-700">
+                        <div class="polaroid-front absolute w-full h-full glass-card p-2 rounded-lg flex flex-col justify-between shadow-md">
+                            <div class="w-full h-4/5 bg-rose-50/50 rounded overflow-hidden flex items-center justify-center border border-pink-100">
+                                <img id="polaroid-img-6" class="w-full h-full object-cover hidden" alt="Love story pic">
+                                <div id="polaroid-placeholder-6" class="flex flex-col items-center text-center p-2">
+                                    <i class="fa-regular fa-image text-rose-400 text-2xl mb-1"></i>
+                                    <p class="text-[9px] text-rose-500 font-bold">اضغطي لرفع صورتك 💖</p>
+                                </div>
+                            </div>
+                            <p class="romantic-font text-center text-xs text-rose-600 mt-1.5 font-bold">للأبد وعاماً 🔐</p>
+                        </div>
+                        <div class="polaroid-back absolute w-full h-full bg-rose-50/95 glass-card p-4 rounded-lg flex flex-col justify-center items-center text-center shadow-inner">
+                            <p class="romantic-font text-lg text-rose-700 font-bold mb-1">نهاية البداية ♾️</p>
+                            <p class="text-[10px] text-rose-500 leading-relaxed">سنظل معاً حتى تكبر أحلامنا، ونبني جنتنا الصغيرة يداً بيد.</p>
+                        </div>
+                    </div>
+                    <input type="file" id="file-input-6" class="hidden" accept="image/*" onchange="handleImageUpload(event, 6)">
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Interactive message drawer -->
+        <div class="w-full mb-8 flex flex-col items-center">
+            
+            <button onclick="revealMessage()" class="glow-effect w-52 py-4 bg-gradient-to-r from-rose-400 via-pink-500 to-rose-400 text-white rounded-full font-bold text-lg shadow-lg hover:scale-105 active:scale-95 transition duration-300 z-10 flex items-center justify-center gap-2">
+                <span>افتحي الرسالة</span> 
+                <span id="letter-icon">💌</span>
+            </button>
+            
+            <div id="msg-card" class="w-full mt-6 p-6 glass-card rounded-2xl hidden transition-all duration-700 ease-out transform scale-95 opacity-0 relative overflow-hidden">
+                <div class="absolute -right-6 -bottom-6 text-rose-100/50 text-7xl select-none font-bold">❤️</div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <div id="heart-accent" class="text-3xl mb-2 animate-bounce">💖</div>
+                    
+                    <p id="msg-text" class="romantic-font text-xl md:text-2xl font-bold text-rose-700 leading-relaxed min-h-[50px] transition-all duration-300 text-center">
+                        سوف تظهر رسالتكِ الجميلة هنا...
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="text-center z-10 mt-auto pt-4 border-t border-rose-200/40 w-full max-w-xs text-xs text-rose-500/80 font-bold">
+        Made with love ❤️
+    </footer>
+
+    <!-- ─── SCRIPT LOGIC ─── -->
+    <script>
+        // 🔒 SECRET GATE CONFIG
+        const SECRET_PIN = "2651";
+        let enteredPin = "";
+
+        // 📅 DATING TIMER BASELINE
+        // June 25, 2024 = exactly 696 Days on May 22, 2026.
+        let loveStartDate = new Date(2024, 5, 25); 
+
+        // Load custom configured date if saved previously
+        if(localStorage.getItem('loveStartDate')) {
+            loveStartDate = new Date(localStorage.getItem('loveStartDate'));
+        }
+
+        // 💌 RANDOM MESSAGE SEQUENCES
+        const loveMessages = [
+            "i love u so much ❤️",
+            "u2 u my everything 💕",
+            "u my everything ✨",
+            "u my life 🌸",
+            "i love u katkoooty 🐥",
+            "i love u katkooty and i love u my wifeyyy 💍✨",
+            "أنتِ النبض الحقيقي الذي تبتسم له أيامي 💌",
+            "أنتِ النعمة العظيمة التي لا أملك سوى الدعاء بحفظها 🕊️",
+            "أنتِ جنتي ودنيتي وكل حكايات الحب الدافئة 💖"
+        ];
+
+        let musicPlaying = false;
+        let melodySequence;
+
+        // ─── PIN PAD OPERATIONS ───
+        function updatePinDots() {
+            for (let i = 1; i <= 4; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (dot) {
+                    if (i <= enteredPin.length) {
+                        dot.classList.remove('bg-transparent');
+                        dot.classList.add('bg-rose-500');
+                    } else {
+                        dot.classList.remove('bg-rose-500');
+                        dot.classList.add('bg-transparent');
+                    }
+                }
+            }
+        }
+
+        function pressPin(val) {
+            const feedback = document.getElementById('pin-feedback');
+            const card = document.getElementById('lock-card');
+            
+            if (feedback) feedback.style.opacity = '0';
+            if (card) card.classList.remove('shake-element');
+
+            if (val === 'clear') {
+                enteredPin = "";
+                updatePinDots();
+                return;
+            }
+
+            if (val === 'submit') {
+                validatePin();
+                return;
+            }
+
+            if (enteredPin.length < 4) {
+                enteredPin += val;
+                updatePinDots();
+            }
+
+            if (enteredPin.length === 4) {
+                setTimeout(validatePin, 250);
+            }
+        }
+
+        function validatePin() {
+            const feedback = document.getElementById('pin-feedback');
+            const card = document.getElementById('lock-card');
+
+            if (!feedback || !card) return;
+
+            if (enteredPin === SECRET_PIN) {
+                feedback.innerText = "رائع! جاري فتح قلبي... 💕";
+                feedback.classList.remove('text-rose-600');
+                feedback.classList.add('text-emerald-600');
+                feedback.style.opacity = '1';
+                
+                sessionStorage.setItem('isUnlocked', 'true');
+
+                setTimeout(() => {
+                    const lockScreen = document.getElementById('lock-screen');
+                    if (lockScreen) {
+                        lockScreen.classList.add('opacity-0', 'pointer-events-none');
+                        lockScreen.style.transform = 'translateY(-100%)';
+                    }
+                    burstHearts();
+                }, 800);
+            } else {
+                feedback.innerText = "رمز خاطئ، حاولي مجدداً يا حبيبتي! 🥺";
+                feedback.classList.remove('text-emerald-600');
+                feedback.classList.add('text-rose-600');
+                feedback.style.opacity = '1';
+                
+                card.classList.add('shake-element');
+                
+                enteredPin = "";
+                setTimeout(updatePinDots, 400);
+            }
+        }
+
+        // Auto bypass lockscreen if already verified in current session
+        window.addEventListener('DOMContentLoaded', () => {
+            if (sessionStorage.getItem('isUnlocked') === 'true') {
+                const lockScreen = document.getElementById('lock-screen');
+                if (lockScreen) {
+                    lockScreen.style.display = 'none';
+                }
+            }
+        });
+
+        // ─── PARTICLE ENGINE ───
+        const canvas = document.getElementById('canvas-hearts');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        let hearts = [];
+
+        function resizeCanvas() {
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Heart {
+            constructor() {
+                this.reset();
+                if (canvas) this.y = Math.random() * canvas.height;
+            }
+            reset() {
+                if (canvas) {
+                    this.x = Math.random() * canvas.width;
+                    this.y = canvas.height + 20;
+                }
+                this.size = Math.random() * 15 + 8;
+                this.speed = Math.random() * 1.5 + 0.5;
+                this.opacity = Math.random() * 0.5 + 0.2;
+                this.swing = Math.random() * 2 - 1;
+                this.swingSpeed = Math.random() * 0.02 + 0.01;
+                this.time = Math.random() * 100;
+            }
+            update() {
+                this.time += this.swingSpeed;
+                this.y -= this.speed;
+                this.x += Math.sin(this.time) * this.swing;
+                if (this.y < -20) {
+                    this.reset();
+                }
+            }
+            draw() {
+                if (!ctx) return;
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = '#ff6b8b';
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y + this.size / 4);
+                ctx.quadraticCurveTo(this.x, this.y, this.x + this.size / 2, this.y);
+                ctx.quadraticCurveTo(this.x + this.size, this.y, this.x + this.size, this.y + this.size / 4);
+                ctx.quadraticCurveTo(this.x + this.size, this.y + this.size * 5/8, this.x + this.size / 2, this.y + this.size);
+                ctx.quadraticCurveTo(this.x, this.y + this.size * 5/8, this.x, this.y + this.size / 4);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        if (canvas) {
+            for(let i = 0; i < 30; i++) {
+                hearts.push(new Heart());
+            }
+        }
+
+        function animateHearts() {
+            if (ctx && canvas) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                hearts.forEach(h => {
+                    h.update();
+                    h.draw();
+                });
+            }
+            requestAnimationFrame(animateHearts);
+        }
+        animateHearts();
+
+        // ─── DATE CHRONOMETER ENGINE ───
+        function updateLoveTimer() {
+            const now = new Date();
+            const difference = now.getTime() - loveStartDate.getTime();
+            
+            const daysVal = document.getElementById('days-val');
+            const hoursVal = document.getElementById('hours-val');
+            const minsVal = document.getElementById('mins-val');
+            const secsVal = document.getElementById('secs-val');
+
+            if (!daysVal || !hoursVal || !minsVal || !secsVal) return;
+
+            if (difference < 0) {
+                daysVal.innerText = "00";
+                hoursVal.innerText = "00";
+                minsVal.innerText = "00";
+                secsVal.innerText = "00";
+                return;
+            }
+
+            const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+            daysVal.innerText = String(days).padStart(2, '0');
+            hoursVal.innerText = String(hours).padStart(2, '0');
+            minsVal.innerText = String(minutes).padStart(2, '0');
+            secsVal.innerText = String(seconds).padStart(2, '0');
+        }
+        setInterval(updateLoveTimer, 1000);
+        updateLoveTimer();
+
+        function changeLoveDate() {
+            const input = prompt("اكتبي تاريخ بداية حبنا بتنسيق سنة-شهر-يوم (مثال: 2024-06-25):", "2024-06-25");
+            if (input) {
+                const parts = input.split("-");
+                if (parts.length === 3) {
+                    const year = parseInt(parts[0]);
+                    const month = parseInt(parts[1]) - 1; 
+                    const day = parseInt(parts[2]);
+                    if (!isNaN(year) && !isNaN(month) && !isNaN(day)) {
+                        const newDate = new Date(year, month, day);
+                        loveStartDate = newDate;
+                        localStorage.setItem('loveStartDate', newDate.toISOString());
+                        updateLoveTimer();
+                    }
+                }
+            }
+        }
+
+        // ─── PHOTO GALLERY PERSISTENCE ───
+        function triggerUpload(cardId) {
+            const input = document.getElementById(`file-input-${cardId}`);
+            if (input) input.click();
+        }
+
+        function handleImageUpload(event, cardId) {
+            event.stopPropagation();
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64Data = e.target.result;
+                    localStorage.setItem(`polaroid-saved-${cardId}`, base64Data);
+                    displaySavedImage(cardId, base64Data);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function displaySavedImage(cardId, dataUrl) {
+            const img = document.getElementById(`polaroid-img-${cardId}`);
+            const placeholder = document.getElementById(`polaroid-placeholder-${cardId}`);
+            if (img && placeholder) {
+                img.src = dataUrl;
+                img.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+            }
+        }
+
+        function loadAllSavedImages() {
+            for(let i = 1; i <= 6; i++) {
+                const savedImage = localStorage.getItem(`polaroid-saved-${i}`);
+                if (savedImage) {
+                    displaySavedImage(i, savedImage);
+                }
+            }
+        }
+        loadAllSavedImages();
+
+        // ─── ACOUSTIC SOUNDBOARD LOOP ───
+        function startSynthMusic() {
+            const synth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: { type: "sine" },
+                envelope: { attack: 0.15, decay: 0.4, sustain: 0.8, release: 1.8 }
+            }).toDestination();
+            synth.volume.value = -12;
+
+            const notes = [
+                ["C4", "E4", "G4"], ["E4", "G4", "B4"], ["A3", "C4", "E4"], ["F3", "A3", "C4"],
+                ["C4", "E4", "G4"], ["E4", "G4", "B4"], ["F3", "A3", "C4"], ["G3", "B3", "D4"]
+            ];
+            let index = 0;
+
+            melodySequence = new Tone.Loop(time => {
+                const chord = notes[index % notes.length];
+                synth.triggerAttackRelease(chord, "1n", time);
+                index++;
+            }, "2n").start(0);
+
+            Tone.Transport.start();
+        }
+
+        function toggleMusic() {
+            const audio = document.getElementById('romantic-audio');
+            const icon = document.getElementById('music-icon');
+
+            if (!audio || !icon) return;
+
+            if (!musicPlaying) {
+                audio.play().then(() => {
+                    musicPlaying = true;
+                    icon.className = "fa-solid fa-compact-disc animate-spin text-lg text-rose-600";
+                }).catch(() => {
+                    Tone.start().then(() => {
+                        startSynthMusic();
+                        musicPlaying = true;
+                        icon.className = "fa-solid fa-compact-disc animate-spin text-lg text-rose-600";
+                    });
+                });
+            } else {
+                audio.pause();
+                if (melodySequence) {
+                    Tone.Transport.stop();
+                    melodySequence.dispose();
+                    melodySequence = null;
+                }
+                musicPlaying = false;
+                icon.className = "fa-solid fa-music text-lg";
+            }
+        }
+
+        // ─── AMORE MESSAGES TRIGGER ───
+        let currentMessageIndex = -1;
+
+        function revealMessage() {
+            const card = document.getElementById('msg-card');
+            const textElement = document.getElementById('msg-text');
+            const letterIcon = document.getElementById('letter-icon');
+            const heartAccent = document.getElementById('heart-accent');
+
+            if (!card || !textElement || !letterIcon || !heartAccent) return;
+
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * loveMessages.length);
+            } while (randomIndex === currentMessageIndex && loveMessages.length > 1);
+            
+            currentMessageIndex = randomIndex;
+            const chosenMessage = loveMessages[randomIndex];
+
+            card.classList.remove('hidden');
+            setTimeout(() => {
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            }, 50);
+
+            textElement.style.opacity = '0';
+            setTimeout(() => {
+                textElement.innerText = chosenMessage;
+                textElement.style.opacity = '1';
+            }, 200);
+
+            letterIcon.classList.add('scale-150');
+            setTimeout(() => letterIcon.classList.remove('scale-150'), 300);
+
+            const heartAccents = ["💖", "💗", "🌸", "🦋", "💍", "💌", "🐥", "💕", "🧸"];
+            heartAccent.innerText = heartAccents[Math.floor(Math.random() * heartAccents.length)];
+
+            burstHearts();
+        }
+
+        function burstHearts() {
+            for(let i = 0; i < 15; i++) {
+                const b = document.createElement('div');
+                b.innerText = ["❤️", "💖", "🌸", "💕", "✨"][Math.floor(Math.random() * 5)];
+                b.className = "fixed text-xl pointer-events-none z-50";
+                b.style.left = (Math.random() * 80 + 10) + "vw";
+                b.style.bottom = "0px";
+                b.style.animation = `floatUp ${Math.random() * 2 + 1.5}s ease-in forwards`;
+                document.body.appendChild(b);
+                setTimeout(() => b.remove(), 3500);
+            }
+        }
+    </script>
+</body>
+</html>
